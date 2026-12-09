@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuis Nuzulul Qur'an - Peringkat Live</title>
+<meta name="description" content="Game kuis interaktif pilihan ganda tentang Nuzulul Qur'an (C1–C6), 20 soal, 10 detik per soal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0a1428;
+  --night-2:#12254a;
+  --gold:#f2c14e;
+  --gold-soft:rgba(242,193,78,.22);
+  --emerald:#2fbf9b;
+  --rose:#ec5a72;
+  --ivory:#f7f2e4;
+  --muted:#a9b6d3;
+  --card:rgba(255,255,255,.065);
+  --radius:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color:var(--ivory);
+  background:radial-gradient(1200px 700px at 80% -10%,var(--night-2) 0%,var(--night) 60%) fixed;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px 16px;
+  position:relative;overflow-x:hidden;
+}
+/* Bintang */
+body::before,body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 30px 40px,#fff,transparent),
+    radial-gradient(1px 1px at 120px 90px,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 210px 20px,#ffe9a8,transparent),
+    radial-gradient(1px 1px at 80px 160px,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 180px 190px,#fff,transparent);
+  background-size:260px 230px;opacity:.55;
+}
+body::after{
+  background-size:340px 300px;background-position:90px 60px;opacity:.35;
+  animation:twinkle 5s ease-in-out infinite alternate;
+}
+@keyframes twinkle{from{opacity:.15}to{opacity:.5}}
+/* Bulan sabit */
+.moon{
+  position:fixed;top:5vh;right:7vw;width:96px;height:96px;border-radius:50%;
+  box-shadow:inset -24px 8px 0 0 var(--gold);transform:rotate(-18deg);
+  filter:drop-shadow(0 0 18px rgba(242,193,78,.45));
+  pointer-events:none;z-index:0;opacity:.92;
+}
+/* Siluet gua */
+.hill{
+  position:fixed;left:0;right:0;bottom:0;height:90px;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 340px 120px at 18% 100%,#07101f 60%,transparent 61%),
+    radial-gradient(ellipse 460px 150px at 62% 100%,#060d1b 60%,transparent 61%),
+    radial-gradient(ellipse 300px 100px at 100% 100%,#07101f 60%,transparent 61%);
+}
+main{position:relative;z-index:1;width:100%;max-width:720px}
+.screen[hidden]{display:none}
+.card{
+  background:var(--card);
+  border:1px solid var(--gold-soft);
+  border-radius:var(--radius);
+  padding:30px 28px;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:0 24px 60px rgba(0,0,0,.35);
+}
+/* ====== START ====== */
+.title-ar{
+  font-family:'Amiri',serif;font-weight:700;font-size:clamp(2.6rem,9vw,4rem);
+  line-height:1.3;color:var(--gold);text-align:center;direction:rtl;
+}
+h1{font-size:clamp(1.5rem,5vw,2rem);font-weight:800;text-align:center;margin-top:2px}
+.sub{color:var(--muted);text-align:center;margin:8px auto 22px;max-width:46ch;line-height:1.55;font-size:.95rem}
+.levels{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:22px}
+.chip{
+  font-size:.78rem;font-weight:600;padding:6px 12px;border-radius:999px;
+  border:1px solid var(--gold-soft);background:rgba(242,193,78,.08);color:var(--ivory);
+}
+.chip b{color:var(--gold);margin-right:4px}
+.rules{list-style:none;display:grid;gap:10px;margin-bottom:24px}
+.rules li{
+  display:flex;gap:12px;align-items:center;font-size:.93rem;line-height:1.45;
+  padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);
+}
+.rules .ico{
+  flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:var(--gold);color:var(--night);font-weight:800;font-size:.95rem;
+}
+label.field{display:block;font-weight:700;font-size:.9rem;margin-bottom:8px}
+input[type=text]{
+  width:100%;padding:15px 16px;border-radius:14px;font:inherit;font-size:1rem;
+  color:var(--ivory);background:rgba(0,0,0,.28);border:1.5px solid var(--gold-soft);
+}
+input[type=text]::placeholder{color:#7f8db0}
+input[type=text]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(242,193,78,.18)}
+.err{color:var(--rose);font-size:.85rem;min-height:1.2em;margin-top:8px}
+.btn{
+  width:100%;margin-top:10px;padding:16px;border:0;border-radius:14px;cursor:pointer;
+  font:inherit;font-weight:800;font-size:1.05rem;color:var(--night);
+  background:linear-gradient(180deg,#ffd978,var(--gold));
+  box-shadow:0 8px 22px rgba(242,193,78,.3);transition:transform .15s,box-shadow .15s;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(242,193,78,.4)}
+.btn:active{transform:translateY(0)}
+.btn.ghost{background:transparent;color:var(--ivory);border:1.5px solid var(--gold-soft);box-shadow:none}
+.btn.ghost:hover{border-color:var(--gold);box-shadow:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* ====== QUIZ ====== */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.player{display:flex;flex-direction:column;min-width:0}
+.player small{color:var(--muted);font-size:.75rem}
+.player strong{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.score{text-align:right}
+.score small{color:var(--muted);font-size:.75rem;display:block}
+.score strong{font-size:1.4rem;color:var(--gold)}
+.timer{position:relative;width:64px;height:64px;flex:0 0 64px}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer .track{stroke:rgba(255,255,255,.12)}
+.timer .bar{stroke:var(--gold);stroke-linecap:round;transition:stroke .2s}
+.timer.low .bar{stroke:var(--rose)}
+.timer span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:1.35rem}
+.timer.low span{color:var(--rose)}
+.progress{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin-bottom:20px}
+.progress i{height:6px;border-radius:3px;background:rgba(255,255,255,.14)}
+.progress i.now{background:var(--gold)}
+.progress i.ok{background:var(--emerald)}
+.progress i.bad{background:var(--rose)}
+.progress i.skip{background:#6c7899}
+.qmeta{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.qno{font-weight:700;color:var(--muted);font-size:.9rem}
+.badge{
+  font-size:.78rem;font-weight:700;padding:5px 11px;border-radius:999px;
+  background:rgba(242,193,78,.14);color:var(--gold);border:1px solid var(--gold-soft);
+}
+.question{font-size:clamp(1.1rem,3.6vw,1.35rem);font-weight:700;line-height:1.45;margin-bottom:18px}
+.options{display:grid;gap:10px}
+.opt{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;
+  padding:13px 14px;border-radius:14px;font:inherit;font-size:.98rem;line-height:1.4;color:var(--ivory);
+  background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.1);
+  transition:border-color .15s,background .15s,transform .15s;
+}
+.opt .k{
+  flex:0 0 32px;height:32px;border-radius:10px;display:grid;place-items:center;
+  font-weight:800;font-size:.9rem;background:rgba(242,193,78,.16);color:var(--gold);
+}
+.opt:hover:not(:disabled){border-color:var(--gold);transform:translateX(3px)}
+.opt:disabled{cursor:default}
+.opt.correct{background:rgba(47,191,155,.22);border-color:var(--emerald)}
+.opt.correct .k{background:var(--emerald);color:var(--night)}
+.opt.wrong{background:rgba(236,90,114,.2);border-color:var(--rose);animation:shake .35s}
+.opt.wrong .k{background:var(--rose);color:var(--night)}
+.opt.dim{opacity:.45}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.feedback{min-height:1.6em;margin-top:14px;font-weight:700;text-align:center}
+.feedback.ok{color:var(--emerald)}.feedback.bad{color:var(--rose)}.feedback.skip{color:var(--muted)}
+/* ====== RESULT ====== */
+.res-head{text-align:center}
+.res-head .hello{color:var(--muted);font-size:.95rem}
+.res-head h2{font-size:1.5rem;margin:2px 0 14px}
+.big{
+  font-family:'Amiri',serif;font-weight:700;font-size:clamp(4rem,16vw,6rem);line-height:1;color:var(--gold);
+}
+.big small{font-size:.32em;color:var(--muted);font-family:'Plus Jakarta Sans',sans-serif;font-weight:600}
+.predikat{display:inline-block;margin:10px 0 4px;padding:8px 18px;border-radius:999px;font-weight:800;background:var(--gold);color:var(--night)}
+.pesan{color:var(--muted);font-size:.93rem;line-height:1.55;max-width:44ch;margin:8px auto 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
+.stat{padding:14px 8px;border-radius:14px;text-align:center;background:rgba(255,255,255,.06)}
+.stat b{display:block;font-size:1.6rem}
+.stat span{font-size:.8rem;color:var(--muted)}
+.stat.g b{color:var(--emerald)}.stat.r b{color:var(--rose)}.stat.s b{color:#9aa6c6}
+h3{font-size:1rem;margin:6px 0 12px}
+.lv{display:grid;gap:9px;margin-bottom:22px}
+.lv-row{display:grid;grid-template-columns:110px 1fr 40px;gap:10px;align-items:center;font-size:.85rem}
+.lv-row .bar{height:9px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden}
+.lv-row .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--emerald),#7ae0c3);border-radius:5px}
+.lv-row em{font-style:normal;text-align:right;color:var(--muted)}
+details{margin-bottom:6px;border:1px solid var(--gold-soft);border-radius:14px;padding:4px 14px}
+summary{cursor:pointer;font-weight:700;padding:10px 0}
+.key{list-style:none;display:grid;gap:10px;padding:6px 0 12px}
+.key li{font-size:.88rem;line-height:1.45;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.08)}
+.key li:last-child{border:0}
+.key .a{color:var(--emerald);font-weight:700;display:block;margin-top:3px}
+.key .st{font-size:.75rem;font-weight:700;margin-left:6px}
+.st.ok{color:var(--emerald)}.st.bad{color:var(--rose)}.st.skip{color:#9aa6c6}
+.foot{text-align:center;color:#7f8db0;font-size:.78rem;margin-top:16px}
+@media (max-width:520px){
+  .card{padding:22px 18px}
+  .moon{width:64px;height:64px;box-shadow:inset -16px 6px 0 0 var(--gold)}
+  .lv-row{grid-template-columns:92px 1fr 36px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* ====== PERINGKAT LIVE & ADMIN SETUP ====== */
+.btn.small{padding:10px;font-size:.9rem;margin-top:6px}
+#podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:18px 0}
+.juara{border-radius:16px;padding:14px 8px;text-align:center;width:104px;color:var(--night);display:flex;flex-direction:column;align-items:center;gap:2px}
+.juara-1{height:165px;background:linear-gradient(180deg,#ffe27a,#f2c14e);transform:scale(1.06)}
+.juara-2{height:132px;background:linear-gradient(180deg,#f1f1f1,#cfd3dc)}
+.juara-3{height:112px;background:linear-gradient(180deg,#ffc58a,#e9965a)}
+.juara .medal{font-size:30px;line-height:1.1}
+.juara .pn{font-weight:800;font-size:.85rem;word-break:break-word;margin-top:4px}
+.juara .ps{font-size:1.2rem;font-weight:800}
+.peserta-item{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.06);padding:10px 14px;border-radius:12px;margin:6px 0;text-align:left;font-size:.92rem}
+.peserta-item span{min-width:0;word-break:break-word}
+.setup{margin-top:14px}
+.setup ol{padding-left:20px;display:grid;gap:8px;font-size:.86rem;line-height:1.5;margin:6px 0 10px}
+code{background:rgba(242,193,78,.14);padding:1px 6px;border-radius:5px;font-size:.88em}
+pre{background:rgba(0,0,0,.4);color:var(--ivory);padding:12px;border-radius:12px;overflow-x:auto;font-size:.74rem;line-height:1.5;margin:8px 0;text-align:left}
+@media (max-width:520px){.juara{width:92px}}
+</style>
+</head>
+<body>
+<div class="moon" aria-hidden="true"></div>
+<div class="hill" aria-hidden="true"></div>
+
+<main>
+  <!-- LAYAR MULAI -->
+  <section id="screen-start" class="screen card">
+    <div class="title-ar" lang="ar">نُزُولُ الْقُرْآنِ</div>
+    <h1>Kuis Nuzulul Qur'an</h1>
+    <p class="sub">Uji pemahamanmu tentang turunnya wahyu pertama, dari mengingat hingga mencipta.</p>
+
+    <div class="levels" aria-label="Level kognitif">
+      <span class="chip"><b>C1</b>Mengingat</span>
+      <span class="chip"><b>C2</b>Memahami</span>
+      <span class="chip"><b>C3</b>Menerapkan</span>
+      <span class="chip"><b>C4</b>Menganalisis</span>
+      <span class="chip"><b>C5</b>Mengevaluasi</span>
+      <span class="chip"><b>C6</b>Mencipta</span>
+    </div>
+
+    <ul class="rules">
+      <li><span class="ico">20</span>20 soal pilihan ganda, berurutan dari C1 sampai C6.</li>
+      <li><span class="ico">10</span>Waktu menjawab hanya 10 detik per soal. Jika habis, soal dilewati.</li>
+      <li><span class="ico">1×</span>Soal yang sudah dijawab tidak bisa diulang dan tidak bisa kembali.</li>
+    </ul>
+
+    <label class="field" for="nama">Nama pemain</label>
+    <input id="nama" type="text" maxlength="30" placeholder="Tulis namamu di sini" autocomplete="off">
+    <div class="foot" id="join-status" role="status"></div>
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn" id="btn-start">Mulai bermain</button>
+    <button class="btn ghost" id="btn-board">🏆 Peringkat Live</button>
+    <button class="btn ghost" id="btn-admin">Lihat hasil pemain (Admin)</button>
+  </section>
+
+  <!-- LAYAR KUIS -->
+  <section id="screen-quiz" class="screen card" hidden>
+    <div class="topbar">
+      <div class="player"><small>Pemain</small><strong id="pname"></strong></div>
+      <div class="timer" id="timer" aria-live="off">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle class="track" cx="32" cy="32" r="27" fill="none" stroke-width="6"/>
+          <circle class="bar" id="ring" cx="32" cy="32" r="27" fill="none" stroke-width="6"/>
+        </svg>
+        <span id="tnum">10</span>
+      </div>
+      <div class="score"><small>Skor</small><strong id="score">0</strong></div>
+    </div>
+    <div class="progress" id="progress" aria-hidden="true"></div>
+    <div class="qmeta">
+      <span class="qno" id="qno"></span>
+      <span class="badge" id="qlevel"></span>
+    </div>
+    <h2 class="question" id="qtext"></h2>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+  </section>
+
+  <!-- LAYAR HASIL -->
+  <section id="screen-result" class="screen card" hidden>
+    <div class="res-head">
+      <div class="hello">Selesai, <span id="rname"></span></div>
+      <h2>Skor akhirmu</h2>
+      <div class="big"><span id="rscore">0</span><small> / 100</small></div>
+      <div class="predikat" id="rpred"></div>
+      <p class="pesan" id="rmsg"></p>
+    </div>
+    <div class="stats">
+      <div class="stat g"><b id="rok">0</b><span>Benar</span></div>
+      <div class="stat r"><b id="rbad">0</b><span>Salah</span></div>
+      <div class="stat s"><b id="rskip">0</b><span>Terlewat</span></div>
+    </div>
+    <h3>Pencapaian per level</h3>
+    <div class="lv" id="lv"></div>
+    <details>
+      <summary>Lihat kunci jawaban</summary>
+      <ol class="key" id="key"></ol>
+    </details>
+    <button class="btn" id="btn-again">Main lagi</button>
+    <div class="foot">Kuis Nuzulul Qur'an · C1–C6</div>
+    <div class="foot" id="save-status" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- PERINGKAT LIVE -->
+  <section id="screen-board" class="screen card" hidden>
+    <h1>🏆 Peringkat Live</h1>
+    <p class="sub" id="board-status" role="status">Menghubungkan ke Spreadsheet...</p>
+    <div id="podium">
+      <div class="juara juara-2"><div class="medal">🥈</div><div class="pn" id="nama-2">-</div><div class="ps" id="skor-2">0</div></div>
+      <div class="juara juara-1"><div class="medal">🥇</div><div>👑</div><div class="pn" id="nama-1">-</div><div class="ps" id="skor-1">0</div></div>
+      <div class="juara juara-3"><div class="medal">🥉</div><div class="pn" id="nama-3">-</div><div class="ps" id="skor-3">0</div></div>
+    </div>
+    <h3>Semua Peserta (<span id="jumlah">0</span>)</h3>
+    <div id="daftar-lainnya"><p class="pesan">Belum ada peserta yang masuk.</p></div>
+    <button class="btn" id="btn-board-refresh">🔄 Perbarui Daftar Pemain</button>
+    <button class="btn ghost" id="btn-board-back">Kembali</button>
+    <div class="foot">Menampilkan nilai terbaik tiap pemain. Diperbarui otomatis tiap 10 detik.</div>
+  </section>
+
+  <!-- DASHBOARD ADMIN -->
+  <section id="screen-admin" class="screen card" hidden>
+    <h1>Dashboard Hasil Pemain</h1>
+    <p class="sub">Data semua pemain dibaca langsung dari Google Spreadsheet.</p>
+    <div class="stats">
+      <div class="stat"><b id="admin-total">0</b><span>Total pemain</span></div>
+      <div class="stat g"><b id="admin-best">0</b><span>Nilai tertinggi</span></div>
+      <div class="stat"><b id="admin-average">0</b><span>Rata-rata</span></div>
+    </div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:.85rem;min-width:560px">
+        <thead><tr style="color:var(--gold);text-align:left"><th style="padding:10px">No.</th><th>Nama</th><th>Nilai</th><th>Benar</th><th>Salah</th><th>Terlewat</th><th>Durasi</th></tr></thead>
+        <tbody id="admin-rows"></tbody>
+      </table>
+    </div>
+    <p id="admin-empty" class="pesan" hidden>Belum ada hasil pemain.</p>
+    <h3>Peringkat 1–3</h3><div id="admin-podium" class="pesan"></div>
+    <button class="btn" id="btn-export">Unduh hasil (CSV/Excel)</button>
+    <button class="btn ghost" id="btn-clear">Hapus data lokal di perangkat ini</button>
+    <button class="btn small" id="btn-admin-refresh">🔄 Perbarui data</button>
+    <button class="btn ghost" id="btn-admin-back">Kembali</button>
+
+    <details class="setup">
+      <summary>⚙️ Panduan Setup Spreadsheet (Apps Script)</summary>
+      <ol>
+        <li>Buat Google Sheet baru. Di baris pertama isi: <code>Nama | Skor | Waktu | Benar | Salah | Terlewat | Durasi</code></li>
+        <li>Buka <code>Ekstensi &gt; Apps Script</code>, hapus semua isinya, lalu paste kode di bawah.</li>
+        <li><code>Deploy &gt; New deployment &gt; Web app</code> → Execute as: <b>Me</b>, Who has access: <b>Anyone</b> → Deploy → copy URL-nya.</li>
+        <li>Paste URL itu ke baris <code>const SHEET_URL = "..."</code> di bagian script file ini.</li>
+        <li>Upload file ini ke GitHub sebagai <code>index.html</code> (timpa yang lama). Jika kode Apps Script diubah, buat <i>New deployment</i> lagi.</li>
+      </ol>
+<pre id="kodeApps">function doGet() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  const data = sheet.getDataRange().getValues();
+  return ContentService.createTextOutput(JSON.stringify(data))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  const d = JSON.parse(e.postData.contents);
+  sheet.appendRow([d.nama, d.skor, new Date(), d.benar, d.salah, d.terlewat, d.durasi]);
+  return ContentService.createTextOutput(JSON.stringify({result: "ok"}))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+      <button class="btn ghost small" id="btn-copy-code">📋 Salin kode Apps Script</button>
+    </details>
+    <div class="foot" id="admin-note" role="status"></div>
+  </section>
+</main>
+
+<script>
+/* ===== PENGATURAN ===== */
+const TIME_PER_QUESTION = 10;  // detik per soal
+const FEEDBACK_MS = 1200;      // jeda sebelum pindah ke soal berikutnya
+const POINT_PER_CORRECT = 5;   // 20 soal x 5 = 100
+const PARTICIPANTS_KEY = 'pesertaKuisNuzululQuran_v1';
+
+// !!! GANTI INI DENGAN URL WEB APP APPS SCRIPT KAMU !!!
+const SHEET_URL = "PASTE_URL_APPS_SCRIPT_KAMU_DISINI";
+const REFRESH_MS = 10000; // auto-refresh peringkat live
+
+const LEVELS = {
+  1:'Mengingat', 2:'Memahami', 3:'Menerapkan',
+  4:'Menganalisis', 5:'Mengevaluasi', 6:'Mencipta'
+};
+
+/* a = indeks jawaban benar pada array o (opsi diacak saat permainan) */
+const QUESTIONS = [
+  /* C1 – Mengingat */
+  {c:1,q:"Wahyu pertama yang diterima Nabi Muhammad ﷺ adalah…",
+   o:["QS Al-'Alaq ayat 1–5","QS Al-Fatihah ayat 1–7","QS Al-Muddatstsir ayat 1–5","QS Al-Baqarah ayat 1–5"],a:0},
+  {c:1,q:"Wahyu pertama diterima Nabi Muhammad ﷺ di…",
+   o:["Gua Hira","Gua Tsur","Masjidil Haram","Bukit Uhud"],a:0},
+  {c:1,q:"Malaikat yang menyampaikan wahyu pertama adalah…",
+   o:["Jibril","Mikail","Israfil","Izrail"],a:0},
+  {c:1,q:"Nabi Muhammad ﷺ menerima wahyu pertama pada usia…",
+   o:["30 tahun","40 tahun","50 tahun","63 tahun"],a:1},
+
+  /* C2 – Memahami */
+  {c:2,q:"Nuzulul Qur'an berarti…",
+   o:["Turunnya Al-Qur'an","Dibukukannya Al-Qur'an","Dihafalkannya Al-Qur'an","Ditulisnya Al-Qur'an"],a:0},
+  {c:2,q:"Perintah “Iqra'” pada wahyu pertama menekankan pentingnya…",
+   o:["Ilmu dan literasi","Perdagangan","Peperangan","Menyendiri"],a:0},
+  {c:2,q:"Tahapan turunnya Al-Qur'an yang paling tepat adalah…",
+   o:["Sekaligus ke langit dunia, lalu berangsur kepada Nabi","Sekaligus kepada Nabi dalam satu malam","Hanya melalui mimpi Nabi","Ditulis di kertas lalu diserahkan kepada Nabi"],a:0},
+  {c:2,q:"Menurut QS Al-Furqan: 32, hikmah Al-Qur'an turun berangsur adalah…",
+   o:["Meneguhkan hati Nabi dan memudahkan umat memahami","Agar isinya bisa diubah sesuai keadaan","Karena Nabi tidak mampu menerimanya sekaligus","Agar orang kafir tidak mengetahuinya"],a:0},
+
+  /* C3 – Menerapkan */
+  {c:3,q:"Panitia mencari dalil bahwa Al-Qur'an turun di bulan Ramadan. Ayat yang dirujuk adalah…",
+   o:["QS Al-Baqarah: 185","QS Al-Ikhlas: 1","QS An-Nisa: 1","QS Al-Kafirun: 1"],a:0},
+  {c:3,q:"Rafi malas membaca buku pelajaran. Sikap yang sesuai pesan “Iqra'” adalah…",
+   o:["Belajar sungguh-sungguh sebagai ibadah dengan menyebut nama Allah","Menunggu motivasi datang","Belajar hanya saat ujian","Mengandalkan contekan"],a:0},
+  {c:3,q:"Cara memperingati Nuzulul Qur'an yang sesuai semangatnya adalah…",
+   o:["Memperbanyak tilawah, mempelajari makna, dan mengamalkan","Menghias masjid tanpa membaca Al-Qur'an","Mengadakan pesta tanpa kajian","Mengisi malam hanya dengan bersantai"],a:0},
+
+  /* C4 – Menganalisis */
+  {c:4,q:"QS Al-'Alaq 1–5 digolongkan Makkiyah karena…",
+   o:["Turun sebelum Nabi hijrah ke Madinah","Turun di kota Madinah","Berisi hukum warisan","Turun setelah Perang Badar"],a:0},
+  {c:4,q:"Khadijah menenangkan Nabi yang gemetar setelah wahyu pertama. Hal ini menunjukkan bahwa…",
+   o:["Dukungan keluarga penting untuk meneguhkan mental Nabi di awal kenabian","Nabi menolak kenabiannya","Wahyu tidak berdampak apa pun pada Nabi","Khadijah menolak peristiwa itu"],a:0},
+  {c:4,q:"Wahyu pertama berupa perintah membaca, bukan hukum. Alasan yang paling logis adalah…",
+   o:["Ilmu menjadi fondasi sebelum amal dan hukum ditegakkan","Hukum Islam sudah turun lebih dulu","Masyarakat Mekah sudah pandai baca-tulis seluruhnya","Membaca hanya penting bagi ulama"],a:0},
+
+  /* C5 – Mengevaluasi */
+  {c:5,q:"Ada yang menilai peringatan Nuzulul Qur'an cukup berupa acara seremonial tanpa membaca Al-Qur'an. Penilaian yang tepat adalah…",
+   o:["Kurang tepat, inti peringatan adalah berinteraksi dengan Al-Qur'an","Tepat, yang penting acaranya ramai","Tepat, Al-Qur'an hanya untuk ulama","Tepat, Nuzulul Qur'an tidak bermakna"],a:0},
+  {c:5,q:"Pernyataan “Al-Qur'an hanya perlu dibaca di bulan Ramadan” adalah…",
+   o:["Keliru, Al-Qur'an petunjuk sepanjang waktu dan Ramadan hanyalah momentum istimewa","Benar, di luar Ramadan tidak dianjurkan","Benar, hanya bermanfaat saat Ramadan","Benar, hanya untuk orang yang berpuasa"],a:0},
+  {c:5,q:"Pernyataan yang paling benar tentang wahyu pertama adalah…",
+   o:["Turun di Gua Hira melalui Jibril berupa QS Al-'Alaq 1–5","Turun di Madinah berupa QS Al-Baqarah","Turun di Gua Tsur melalui Mikail","Berupa QS Al-Fatihah di Gua Hira"],a:0},
+
+  /* C6 – Mencipta */
+  {c:6,q:"Rancangan acara Nuzulul Qur'an yang paling lengkap dan bermakna adalah…",
+   o:["Tadarus bersama, kajian makna ayat, lomba literasi, dan aksi berbagi","Hanya konser hiburan","Hanya sesi foto dan dokumentasi","Hanya pembagian hadiah"],a:0},
+  {c:6,q:"Tema peringatan Nuzulul Qur'an di sekolah yang paling mencerminkan pesan “Iqra'” adalah…",
+   o:["Membaca, Memahami, Mengamalkan: Jadikan Al-Qur'an Pedoman Hidup","Ramadan Waktunya Bersantai","Ayo Berlomba Berbelanja","Nuzulul Qur'an, Cukup Didengar Sekali"],a:0},
+  {c:6,q:"Rencana pribadi terbaik agar Al-Qur'an menjadi sahabat setelah Ramadan adalah…",
+   o:["Tilawah harian, belajar terjemah, dan mengamalkan satu ayat tiap pekan","Membaca hanya saat mengkhatamkan di akhir Ramadan","Menunda sampai Ramadan berikutnya","Menyimpan Al-Qur'an di rak sebagai hiasan"],a:0}
+];
+
+/* ===== PAPAN PESERTA & PERINGKAT LOKAL ===== */
+function escapeHTML(v){ return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function getParticipants(){
+  try { return JSON.parse(localStorage.getItem(PARTICIPANTS_KEY) || '[]'); }
+  catch(e) { return []; }
+}
+
+/* ===== STATE ===== */
+const $ = id => document.getElementById(id);
+const CIRC = 2 * Math.PI * 27;
+let game = [], idx = 0, results = [], score = 0, playerName = '';
+let deadline = 0, raf = 0, locked = true, nextTimer = 0;
+let startedAt = 0;
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+let boardTimer = 0;
+function show(id){
+  ['screen-start','screen-quiz','screen-result','screen-board','screen-admin'].forEach(s => $(s).hidden = (s !== id));
+  clearInterval(boardTimer);
+  if(id === 'screen-board') boardTimer = setInterval(renderBoard, REFRESH_MS);
+  window.scrollTo({top:0});
+}
+
+/* ===== MULAI ===== */
+function startGame(){
+  const name = $('nama').value.trim();
+  if(!name){ $('err').textContent = 'Nama pemain wajib diisi sebelum bermain.'; $('nama').focus(); return; }
+  $('err').textContent = '';
+  playerName = name;
+  const participants = getParticipants();
+  if(!participants.some(x => String(x).toLowerCase() === name.toLowerCase())) {
+    participants.push(name);
+    localStorage.setItem(PARTICIPANTS_KEY, JSON.stringify(participants));
+  }
+  $('join-status').textContent = 'Selamat bermain, ' + name + '!';
+  startedAt = Date.now();
+  game = QUESTIONS.map(q => ({
+    c:q.c, q:q.q,
+    opts: shuffle(q.o.map((t,i)=>({t, ok:i===q.a})))
+  }));
+  idx = 0; score = 0; results = new Array(game.length).fill(null);
+  $('pname').textContent = playerName;
+  $('score').textContent = 0;
+  const prog = $('progress'); prog.innerHTML = '';
+  game.forEach(() => prog.appendChild(document.createElement('i')));
+  show('screen-quiz');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const g = game[idx];
+  $('qno').textContent = 'Soal ' + (idx+1) + ' dari ' + game.length;
+  $('qlevel').textContent = 'C' + g.c + ' · ' + LEVELS[g.c];
+  $('qtext').textContent = g.q;
+  $('feedback').textContent = ''; $('feedback').className = 'feedback';
+  const box = $('options'); box.innerHTML = '';
+  g.opts.forEach((o,i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'opt';
+    const k = document.createElement('span'); k.className = 'k'; k.textContent = 'ABCD'[i];
+    const t = document.createElement('span'); t.textContent = o.t;
+    b.append(k,t);
+    b.addEventListener('click', () => answer(i));
+    box.appendChild(b);
+  });
+  updateProgress();
+  locked = false;
+  deadline = performance.now() + TIME_PER_QUESTION*1000;
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(tick);
+}
+
+function updateProgress(){
+  [...$('progress').children].forEach((el,i) => {
+    const r = results[i];
+    el.className = r ? ({ok:'ok',bad:'bad',skip:'skip'})[r] : (i===idx ? 'now' : '');
+  });
+}
+
+function tick(now){
+  if(locked) return;
+  const remain = Math.max(0, deadline - now);
+  const frac = remain / (TIME_PER_QUESTION*1000);
+  $('ring').style.strokeDasharray = CIRC;
+  $('ring').style.strokeDashoffset = CIRC * (1 - frac);
+  $('tnum').textContent = Math.ceil(remain/1000);
+  $('timer').classList.toggle('low', remain <= 2000);
+  if(remain <= 0){ timeUp(); return; }
+  raf = requestAnimationFrame(tick);
+}
+
+/* ===== JAWAB ===== */
+function lockAndReveal(chosen){
+  locked = true;
+  cancelAnimationFrame(raf);
+  const btns = [...$('options').children];
+  btns.forEach((b,i) => {
+    b.disabled = true;
+    if(game[idx].opts[i].ok) b.classList.add('correct');
+    else if(i === chosen) b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+}
+function answer(i){
+  if(locked) return;
+  const ok = game[idx].opts[i].ok;
+  lockAndReveal(i);
+  results[idx] = ok ? 'ok' : 'bad';
+  if(ok){ score += POINT_PER_CORRECT; $('score').textContent = score; }
+  setFeedback(ok ? 'ok' : 'bad', ok ? 'Benar! +' + POINT_PER_CORRECT : 'Kurang tepat');
+  scheduleNext();
+}
+function timeUp(){
+  if(locked) return;
+  lockAndReveal(-1);
+  $('tnum').textContent = '0';
+  results[idx] = 'skip';
+  setFeedback('skip', 'Waktu habis, soal dilewati');
+  scheduleNext();
+}
+function setFeedback(type,msg){
+  const f = $('feedback'); f.className = 'feedback ' + type; f.textContent = msg;
+  updateProgress();
+}
+function scheduleNext(){
+  clearTimeout(nextTimer);
+  nextTimer = setTimeout(() => {
+    idx++;
+    if(idx >= game.length) showResult(); else renderQuestion();
+  }, FEEDBACK_MS);
+}
+
+/* ===== SPREADSHEET (GOOGLE SHEETS) + CADANGAN LOKAL ===== */
+const STORAGE_KEY = 'hasilKuisNuzululQuran_v1';
+const sheetReady = () => /^https:\/\/script\.google\.com\//.test(SHEET_URL);
+
+function getSavedResults(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch(e) { return []; }
+}
+
+// Baris sheet: [Nama, Skor, Waktu, Benar, Salah, Terlewat, Durasi]
+function normalizeRows(rows){
+  return rows.slice(1)
+    .filter(r => r && r[0] !== '' && r[0] != null)
+    .map(r => ({
+      waktu: r[2] || '', nama: String(r[0]), nilai: Number(r[1]) || 0,
+      benar: r[3] === '' || r[3] == null ? '-' : r[3],
+      salah: r[4] === '' || r[4] == null ? '-' : r[4],
+      terlewat: r[5] === '' || r[5] == null ? '-' : r[5],
+      durasi: Number(r[6]) || 0
+    }));
+}
+
+async function fetchResults(){
+  if(!sheetReady()) return { data: getSavedResults().map(x => ({...x, nama:String(x.nama), nilai:Number(x.nilai)||0, durasi:Number(x.durasi)||0})), remote:false };
+  const res = await fetch(SHEET_URL);
+  return { data: normalizeRows(await res.json()), remote:true };
+}
+
+// nilai terbaik per pemain (nama tidak membedakan huruf besar/kecil)
+function bestByPlayer(data){
+  const m = {};
+  data.forEach(x => {
+    const k = x.nama.toLowerCase();
+    if(!m[k] || x.nilai > m[k].nilai || (x.nilai === m[k].nilai && x.durasi < m[k].durasi)) m[k] = x;
+  });
+  return Object.values(m).sort((a,b) => b.nilai - a.nilai || a.durasi - b.durasi);
+}
+
+async function saveResult(ok, bad, skip){
+  const entry = {
+    waktu: new Date().toISOString(), nama: playerName, nilai: score,
+    benar: ok, salah: bad, terlewat: skip,
+    durasi: Math.round((Date.now() - startedAt) / 1000)
+  };
+  let localOk = true;
+  try {
+    const saved = getSavedResults();
+    saved.push(entry);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  } catch(e) { localOk = false; }
+
+  const st = $('save-status');
+  if(!sheetReady()){
+    st.textContent = localOk ? 'URL Spreadsheet belum diisi. Hasil hanya tersimpan di perangkat ini.' : 'Hasil tidak dapat disimpan.';
+    return;
+  }
+  st.textContent = 'Mengirim skor ke Spreadsheet...';
+  try {
+    await fetch(SHEET_URL, { method:'POST', mode:'no-cors', body: JSON.stringify({
+      nama: entry.nama, skor: entry.nilai, benar: ok, salah: bad, terlewat: skip, durasi: entry.durasi
+    })});
+    st.textContent = 'Skor terkirim ke Peringkat Live ✅';
+  } catch(e) {
+    st.textContent = 'Gagal mengirim ke Spreadsheet' + (localOk ? ', hasil tetap tersimpan di perangkat ini.' : '.');
+  }
+}
+
+/* ===== PERINGKAT LIVE ===== */
+async function renderBoard(){
+  let data, status;
+  const time = () => new Date().toLocaleTimeString('id-ID');
+  try {
+    const r = await fetchResults();
+    data = r.data;
+    status = r.remote ? 'Terhubung ✅ - Terakhir update: ' + time() : 'URL Spreadsheet belum diisi, menampilkan data perangkat ini saja.';
+  } catch(e) {
+    data = getSavedResults().map(x => ({...x, nama:String(x.nama), nilai:Number(x.nilai)||0, durasi:Number(x.durasi)||0}));
+    status = 'Gagal konek ke Spreadsheet. Cek URL Apps Script kamu!';
+  }
+  $('board-status').textContent = status;
+  const best = bestByPlayer(data);
+  $('jumlah').textContent = best.length;
+  for(let i=1;i<=3;i++){
+    const p = best[i-1];
+    $('nama-'+i).textContent = p ? p.nama : '-';
+    $('skor-'+i).textContent = p ? p.nilai : '0';
+  }
+  $('daftar-lainnya').innerHTML = best.length
+    ? best.map((p,i) => {
+        const medal = i===0 ? '🥇' : i===1 ? '🥈' : i===2 ? '🥉' : (i+1)+'.';
+        return `<div class="peserta-item"><span>${medal} ${escapeHTML(p.nama)}</span><b>${escapeHTML(p.nilai)} poin</b></div>`;
+      }).join('')
+    : '<p class="pesan">Belum ada peserta yang masuk.</p>';
+}
+
+/* ===== ADMIN ===== */
+async function renderAdmin(){
+  let data, note;
+  try {
+    const r = await fetchResults();
+    data = r.data;
+    note = r.remote ? 'Terhubung ke Spreadsheet ✅ - Terakhir update: ' + new Date().toLocaleTimeString('id-ID') : 'URL Spreadsheet belum diisi, menampilkan data perangkat ini saja.';
+  } catch(e) {
+    data = getSavedResults().map(x => ({...x, nama:String(x.nama), nilai:Number(x.nilai)||0, durasi:Number(x.durasi)||0}));
+    note = 'Gagal konek ke Spreadsheet, menampilkan data perangkat ini saja.';
+  }
+  $('admin-note').textContent = note;
+  data = data.slice().sort((a,b) => b.nilai - a.nilai);
+  const best = bestByPlayer(data);
+
+  const body = $('admin-rows'); body.innerHTML = '';
+  $('admin-total').textContent = best.length;
+  $('admin-best').textContent = data.length ? data[0].nilai : 0;
+  $('admin-average').textContent = data.length ? Math.round(data.reduce((n,x) => n + x.nilai, 0) / data.length) : 0;
+  data.forEach((x,i) => {
+    const tr = document.createElement('tr'); tr.style.borderTop = '1px solid rgba(255,255,255,.12)';
+    [i+1, x.nama, x.nilai, x.benar, x.salah, x.terlewat, (x.durasi||0)+' dtk'].forEach(v => {
+      const td = document.createElement('td'); td.textContent = v; td.style.padding = '10px 6px'; tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+  $('admin-empty').hidden = data.length !== 0;
+  const top = best.filter(x => x.nilai >= 70).slice(0,3);
+  $('admin-podium').innerHTML = top.map((x,i) => `${i+1}. ${escapeHTML(x.nama)} — ${x.nilai} poin`).join('<br>') || 'Belum ada peserta dengan nilai minimal 70.';
+}
+
+async function exportResults(){
+  let data;
+  try { data = (await fetchResults()).data; } catch(e) { data = getSavedResults(); }
+  if(!data.length){ alert('Belum ada hasil untuk diunduh.'); return; }
+  const rows = [['Waktu','Nama Pemain','Nilai','Benar','Salah','Terlewat','Durasi (detik)'], ...data.map(x => [x.waktu,x.nama,x.nilai,x.benar,x.salah,x.terlewat,x.durasi])];
+  const csv = '\uFEFF' + rows.map(row => row.map(v => '"'+String(v ?? '').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  const a = document.createElement('a'); a.href = url; a.download = 'hasil-kuis-nuzulul-quran.csv'; a.click(); URL.revokeObjectURL(url);
+}
+
+/* ===== HASIL ===== */
+function showResult(){
+  const ok = results.filter(r=>r==='ok').length;
+  const bad = results.filter(r=>r==='bad').length;
+  const skip = results.filter(r=>r==='skip').length;
+  $('rname').textContent = playerName;
+  $('rscore').textContent = score;
+  $('rok').textContent = ok; $('rbad').textContent = bad; $('rskip').textContent = skip;
+
+  let pred, msg;
+  if(score >= 90){ pred='Cahaya Iqra\''; msg='Luar biasa. Pemahamanmu tentang Nuzulul Qur\'an sangat kuat. Terus amalkan dan bagikan ilmunya.'; }
+  else if(score >= 70){ pred='Pembelajar Tangguh'; msg='Bagus sekali. Sedikit lagi menuju sempurna, ulangi bagian yang masih meleset.'; }
+  else if(score >= 50){ pred='Terus Belajar'; msg='Fondasimu sudah ada. Baca ulang materi Nuzulul Qur\'an lalu coba lagi.'; }
+  else { pred='Mulai dari Iqra\''; msg='Tidak apa-apa. Pelajari kembali materinya, lalu mainkan sekali lagi.'; }
+  $('rpred').textContent = pred; $('rmsg').textContent = msg;
+
+  const lv = $('lv'); lv.innerHTML = '';
+  for(let c=1;c<=6;c++){
+    const idxs = game.map((g,i)=>g.c===c?i:-1).filter(i=>i>=0);
+    const right = idxs.filter(i=>results[i]==='ok').length;
+    const row = document.createElement('div'); row.className = 'lv-row';
+    const n = document.createElement('span'); n.textContent = 'C'+c+' '+LEVELS[c];
+    const bar = document.createElement('div'); bar.className = 'bar';
+    const fill = document.createElement('i'); fill.style.width = (right/idxs.length*100)+'%';
+    bar.appendChild(fill);
+    const v = document.createElement('em'); v.textContent = right+'/'+idxs.length;
+    row.append(n,bar,v); lv.appendChild(row);
+  }
+
+  const key = $('key'); key.innerHTML = '';
+  game.forEach((g,i) => {
+    const li = document.createElement('li');
+    const q = document.createElement('span'); q.textContent = (i+1)+'. '+g.q;
+    const st = document.createElement('span');
+    st.className = 'st ' + results[i];
+    st.textContent = ({ok:'Benar',bad:'Salah',skip:'Terlewat'})[results[i]];
+    const a = document.createElement('span'); a.className = 'a';
+    a.textContent = 'Jawaban: ' + g.opts.find(o=>o.ok).t;
+    li.append(q,st,a); key.appendChild(li);
+  });
+  show('screen-result');
+  saveResult(ok, bad, skip);
+}
+
+function resetToStart(){
+  clearTimeout(nextTimer); cancelAnimationFrame(raf);
+  show('screen-start');
+  $('nama').focus();
+}
+
+/* ===== EVENT ===== */
+$('btn-start').addEventListener('click', startGame);
+$('btn-board').addEventListener('click', () => { show('screen-board'); renderBoard(); });
+$('btn-board-refresh').addEventListener('click', renderBoard);
+$('btn-board-back').addEventListener('click', () => show('screen-start'));
+$('btn-admin').addEventListener('click', () => { show('screen-admin'); renderAdmin(); });
+$('btn-admin-refresh').addEventListener('click', renderAdmin);
+$('btn-copy-code').addEventListener('click', () => {
+  const t = $('kodeApps').innerText;
+  if(navigator.clipboard) navigator.clipboard.writeText(t).then(() => alert('Kode disalin!'), () => alert('Gagal menyalin, salin manual saja.'));
+  else alert('Browser tidak mendukung salin otomatis, salin manual saja.');
+});
+$('btn-admin-back').addEventListener('click', () => show('screen-start'));
+$('btn-export').addEventListener('click', exportResults);
+$('btn-clear').addEventListener('click', () => { if(confirm('Hapus data yang tersimpan di perangkat ini? (Data di Spreadsheet tidak ikut terhapus)')) { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(PARTICIPANTS_KEY); renderAdmin(); } });
+$('nama').addEventListener('keydown', e => { if(e.key==='Enter') startGame(); });
+$('btn-again').addEventListener('click', resetToStart);
+document.addEventListener('keydown', e => {
+  if($('screen-quiz').hidden || locked) return;
+  const map = {'1':0,'2':1,'3':2,'4':3,'a':0,'b':1,'c':2,'d':3};
+  const i = map[e.key.toLowerCase()];
+  if(i !== undefined && i < game[idx].opts.length) answer(i);
+});
+</script>
+</body>
+</html>
